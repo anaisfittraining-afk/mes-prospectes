@@ -208,6 +208,11 @@ function isStandalone(){ try { return !!(navigator.standalone || (window.matchMe
 var auth, db, authed = false, unlocked = false, started = false;
 var leads = {}, funnels = {}, known = {}, booted = false, filter = 'tous', openId = '', hiddenAt = 0, connected = true;
 var soundOn = lsGet('mp_sound', '1') !== '0';
+/* Prospectes masquées : uniquement dans cette appli (liste à part, le tableau de bord n'est jamais modifié) */
+var hidRemote = {}, hidLocal = {};
+try { hidLocal = JSON.parse(lsGet('mp_hidden_v1', '{}')) || {}; } catch(e){ hidLocal = {}; }
+function isHidden(id){ return !!(hidRemote[id] || hidLocal[id]); }
+function saveHidLocal(){ lsSet('mp_hidden_v1', JSON.stringify(hidLocal)); }
 
 /* ────────────── écrans ────────────── */
 function show(which){
@@ -300,6 +305,7 @@ document.addEventListener('visibilitychange', function(){
 function startData(){
   if (started) return; started = true;
   db.ref('.info/connected').on('value', function(s){ connected = !!s.val(); $('live').classList.toggle('off', !connected); $('liveT').textContent = connected ? 'En direct' : 'Hors ligne'; });
+  db.ref('epanouissement_global/prospectes_masquees').on('value', function(s){ hidRemote = s.val() || {}; render(); }, function(){});
   db.ref('acquisition/funnels').on('value', function(s){ funnels = s.val() || {}; render(); }, function(){});
   // Les 150 prospectes les plus récentes (les identifiants Firebase sont classés par date de création)
   db.ref('acquisition/leads').orderByKey().limitToLast(150).on('value', function(s){
@@ -336,6 +342,8 @@ function list(){
 }
 function matches(x){
   var d = x.d;
+  if (filter === 'masquees') return isHidden(x.id);
+  if (isHidden(x.id)) return false;
   if (filter === 'nonvues') return !d.vu;
   if (filter === 'rappeler') return pendingRappels(d).length > 0 || noSlot(d);
   if (filter === 'rdv') return !!(d.rdvDate || d.status === 'rdv' || d.rdvAttente);
@@ -345,16 +353,17 @@ function matches(x){
 /* ────────────── affichage ────────────── */
 function render(flashIds){
   if (!unlocked) return;
-  var all = list(), nNew = 0, nToday = 0, nCall = 0, nRdv = 0;
-  all.forEach(function(x){ if (!x.d.vu) nNew++; if (isToday(x.t)) nToday++; if (pendingRappels(x.d).length || noSlot(x.d)) nCall++; if (x.d.rdvDate || x.d.status === 'rdv' || x.d.rdvAttente) nRdv++; });
+  var all = list(), nNew = 0, nToday = 0, nCall = 0, nRdv = 0, nHid = 0;
+  all.forEach(function(x){ if (isHidden(x.id)) { nHid++; return; } if (!x.d.vu) nNew++; if (isToday(x.t)) nToday++; if (pendingRappels(x.d).length || noSlot(x.d)) nCall++; if (x.d.rdvDate || x.d.status === 'rdv' || x.d.rdvAttente) nRdv++; });
   $('stNew').textContent = nNew; $('stToday').textContent = nToday; $('stCall').textContent = nCall;
   document.title = (nNew ? '(' + nNew + ') ' : '') + 'Mes prospectes';
   var fl = [['tous', 'Toutes'], ['nonvues', 'Non vues' + (nNew ? ' · ' + nNew : '')], ['rappeler', 'À rappeler' + (nCall ? ' · ' + nCall : '')], ['rdv', 'Rendez-vous' + (nRdv ? ' · ' + nRdv : '')]];
+  if (nHid || filter === 'masquees') fl.push(['masquees', '🙈 Masquées' + (nHid ? ' · ' + nHid : '')]);
   $('filters').innerHTML = fl.map(function(f){ return '<button class="chip' + (filter === f[0] ? ' on' : '') + '" data-f="' + f[0] + '" role="tab" aria-selected="' + (filter === f[0]) + '">' + esc(f[1]) + '</button>'; }).join('');
   var shown = all.filter(matches), fresh = {}; String(flashIds || '').split(',').forEach(function(i){ if (i) fresh[i] = 1; });
   if (!booted) { $('list').innerHTML = '<div class="empty">Chargement…</div>'; return; }
   if (!shown.length) {
-    $('list').innerHTML = '<div class="empty"><b>' + (filter === 'tous' ? 'Aucune prospecte pour l\'instant' : 'Rien ici') + '</b>' + (filter === 'tous' ? 'Dès qu\'une nouvelle prospecte s\'inscrit, elle apparaît ici toute seule.' : 'Aucune prospecte dans cette liste.') + '</div>'; return;
+    $('list').innerHTML = '<div class="empty"><b>' + (filter === 'tous' ? 'Aucune prospecte pour l\'instant' : 'Rien ici') + '</b>' + (filter === 'tous' ? 'Dès qu\'une nouvelle prospecte s\'inscrit, elle apparaît ici toute seule.' : (filter === 'masquees' ? 'Tu n\'as masqué aucune prospecte.' : 'Aucune prospecte dans cette liste.')) + '</div>'; return;
   }
   $('list').innerHTML = shown.map(function(x){ return leadHtml(x, fresh[x.id]); }).join('');
 }
@@ -403,7 +412,7 @@ function detailHtml(id, d, t){
     + '<a href="' + (ph ? 'https://wa.me/' + ph : '#') + '" target="_blank" rel="noopener" class="' + (ph ? '' : 'off') + '"><span>💬</span>WhatsApp</a>'
     + '<a href="' + (mail ? 'mailto:' + esc(mail) : '#') + '" class="' + (mail ? '' : 'off') + '"><span>✉️</span>Écrire</a></div>'
     + '<dl class="kv">' + rows.map(function(r){ return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>'
-    + '<div class="actions">' + (d.vu ? '<span class="tag ok" style="align-self:center">✓ Vue</span>' : '<button class="btn sm" data-seen="' + esc(id) + '">✓ Marquer comme vue</button>') + '</div>'
+    + '<div class="actions">' + (isHidden(id) ? '<button class="btn sm" data-unhide="' + esc(id) + '">↩︎ Ré-afficher dans ma liste</button>' : '<button class="btn ghost sm" data-hide="' + esc(id) + '">🙈 Masquer : c\'est géré</button>') + (d.vu ? '<span class="tag ok" style="align-self:center">✓ Vue</span>' : '<button class="btn sm" data-seen="' + esc(id) + '">✓ Marquer comme vue</button>') + '</div>'
     + '<div><div style="font-weight:700;margin-bottom:6px">⏰ Me le rappeler</div><div class="later">'
     + '<button class="btn ghost sm" data-later="' + esc(id) + '" data-due="' + ymd(new Date()) + '">Aujourd\'hui</button>'
     + '<button class="btn ghost sm" data-later="' + esc(id) + '" data-due="' + ymd(tomorrow) + '">Demain</button>'
@@ -413,14 +422,29 @@ function detailHtml(id, d, t){
 }
 $('filters').addEventListener('click', function(e){ var b = e.target.closest('[data-f]'); if (!b) return; filter = b.getAttribute('data-f'); render(); });
 $('list').addEventListener('click', function(e){
-  var o = e.target.closest('[data-open]'), s = e.target.closest('[data-seen]'), l = e.target.closest('[data-later]'), lc = e.target.closest('[data-latercustom]');
+  var o = e.target.closest('[data-open]'), hd = e.target.closest('[data-hide]'), uh = e.target.closest('[data-unhide]'), s = e.target.closest('[data-seen]'), l = e.target.closest('[data-later]'), lc = e.target.closest('[data-latercustom]');
+  if (hd) { hideLead(hd.getAttribute('data-hide'), true); return; }
+  if (uh) { hideLead(uh.getAttribute('data-unhide'), false); return; }
   if (s) { markSeen(s.getAttribute('data-seen')); return; }
   if (l) { later(l.getAttribute('data-later'), l.getAttribute('data-due')); return; }
   if (lc) { var id = lc.getAttribute('data-latercustom'), v = ($('dd_' + id) || {}).value; if (!v) { toast('Choisis une date.'); return; } later(id, v); return; }
-  if (o) { var id2 = o.getAttribute('data-open'); openId = openId === id2 ? '' : id2; if (openId && leads[openId] && !leads[openId].vu) markSeen(openId, true); render(); var el = $('l_' + id2); if (el && openId) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  if (o) { var id2 = o.getAttribute('data-open'); openId = openId === id2 ? '' : id2; if (openId && leads[openId] && !leads[openId].vu && !isHidden(openId)) markSeen(openId, true); render(); var el = $('l_' + id2); if (el && openId) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 });
 
 /* ────────────── actions (écrites aussi dans le tableau de bord) ────────────── */
+/* Masquer / ré-afficher : écrit seulement dans une liste à part (jamais dans la fiche du tableau de bord) */
+function hideLead(id, on){
+  if (on) hidLocal[id] = 1; else delete hidLocal[id];
+  saveHidLocal();
+  if (on && openId === id) openId = '';
+  if (db) {
+    var r = db.ref('epanouissement_global/prospectes_masquees/' + id);
+    (on ? r.set(true) : r.remove()).then(function(){ if (!on) { delete hidRemote[id]; } }).catch(function(){ toast(on ? 'Masquée sur ce téléphone seulement (pas de connexion).' : 'Ré-affichée sur ce téléphone seulement.'); });
+  }
+  if (!on) { delete hidRemote[id]; }
+  toast(on ? '🙈 Masquée. Rien n\'a changé dans ton tableau de bord. Tu la retrouves dans « Masquées ».' : '↩︎ Ré-affichée dans ta liste.', on ? 5200 : 3200);
+  render();
+}
 function markSeen(id, quiet){
   if (!db) return;
   db.ref('acquisition/leads/' + id).update({ vu: true }).then(function(){ if (!quiet) toast('✓ Marquée comme vue'); }).catch(function(){ toast('Impossible pour le moment, réessaie.'); });
