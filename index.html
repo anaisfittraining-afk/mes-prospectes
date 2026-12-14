@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mes prospectes</title>
+<meta name="theme-color" content="#3F5D46">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Prospectes">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF6EA; --card:#FFFFFF; --ink:#26312A; --muted:#6B7568; --line:#E6DDC8;
+  --green:#3F5D46; --green-d:#2F4636; --green-soft:#E7EEE1; --terra:#B96A46; --terra-soft:#FBE9DD; --terra-ink:#8A4A2E;
+  --ok:#2C6B3F; --warn:#9A6A12; --warn-soft:#FBEFD2; --blue:#1F4E8C; --blue-soft:#E3EDFB; --shadow:0 1px 2px rgba(38,49,42,.06),0 6px 18px rgba(38,49,42,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#161C18; --card:#1F2722; --ink:#EEF1E8; --muted:#A3AE9F; --line:#34403A;
+    --green:#8DB598; --green-d:#A9CDB3; --green-soft:#263229; --terra:#E39A74; --terra-soft:#3A2820; --terra-ink:#F0B898;
+    --ok:#8DD3A0; --warn:#E8C26A; --warn-soft:#3A3118; --blue:#9DC1F2; --blue-soft:#1F2E44; --shadow:0 1px 2px rgba(0,0,0,.3);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.45}
+body{min-height:100vh;min-height:100dvh;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-weight:700;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+.hidden{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+
+/* écrans de connexion / code */
+.gate{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:28px 20px;max-width:420px;margin:0 auto}
+.gate .logo{width:72px;height:72px;border-radius:18px;box-shadow:var(--shadow)}
+.gate h1{font-size:34px;line-height:1.05}
+.gate p{margin:0;color:var(--muted)}
+.field{width:100%;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:17px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:14px;border:none;background:var(--green);color:#fff;font-weight:700;font-size:16px}
+.btn.full{width:100%}
+.btn.ghost{background:transparent;color:var(--green-d);border:1.5px solid var(--green)}
+.btn.sm{min-height:40px;padding:0 14px;font-size:14.5px;border-radius:12px}
+.btn[disabled]{opacity:.55}
+.err{color:#B3261E;font-weight:600;font-size:14.5px;min-height:1.3em}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .err{color:#FF9C92}:root:not([data-theme="light"]) .btn:not(.ghost),:root:not([data-theme="light"]) .chip.on{color:#10150F}}
+.dots{display:flex;gap:16px;justify-content:center;margin:6px 0 4px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--green);display:block}
+.dots i.on{background:var(--green)}
+.dots.bad{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:300px;margin:0 auto;width:100%}
+.pad button{height:64px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:26px;font-weight:500;font-family:"DM Sans",sans-serif;color:var(--ink)}
+.pad button:active{background:var(--green-soft)}
+.pad .ghost{border-color:transparent;background:transparent;font-size:15px;color:var(--muted)}
+
+/* appli */
+header.top{position:sticky;top:0;z-index:20;background:var(--green);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px}
+header.top .row{max-width:560px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header.top h1{font-size:30px;line-height:1;color:#fff}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;opacity:.95}
+.live i{width:9px;height:9px;border-radius:50%;background:#7BE08F;box-shadow:0 0 0 0 rgba(123,224,143,.7);animation:pulse 2s infinite}
+.live.off i{background:#E6B35A;animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(123,224,143,0)}100%{box-shadow:0 0 0 0 rgba(123,224,143,0)}}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,.16);color:#fff;font-size:20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:var(--shadow)}
+.stat b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--muted)}
+.stat.hot b{color:var(--terra)}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;color:var(--muted)}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.notifcard{background:var(--terra-soft);border:1px solid color-mix(in srgb,var(--terra) 35%,transparent);border-radius:16px;padding:14px;margin:0 0 12px}
+.notifcard h3{font-size:22px;margin:0 0 4px}
+.notifcard p{margin:0 0 10px;font-size:14.5px}
+.list{display:flex;flex-direction:column;gap:10px;padding-bottom:40px}
+.lead{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.lead.new{border-color:var(--terra);box-shadow:0 0 0 2px color-mix(in srgb,var(--terra) 25%,transparent),var(--shadow)}
+.lead.flash{animation:flash 2.4s ease-out}
+@keyframes flash{0%{background:var(--terra-soft);transform:translateY(-6px)}100%{background:var(--card);transform:none}}
+.lead>button.head{all:unset;box-sizing:border-box;display:block;width:100%;padding:14px 16px;cursor:pointer}
+.lead>button.head:focus-visible{outline:3px solid var(--terra);outline-offset:-3px}
+.l1{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.l1 strong{font-size:18px;font-weight:700;word-break:break-word}
+.l1 time{flex:none;font-size:12.5px;color:var(--muted)}
+.l2{margin-top:2px;font-size:14.5px;color:var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--green-soft);color:var(--green-d)}
+.tag.new{background:var(--terra);color:#fff}
+.tag.rdv{background:var(--blue-soft);color:var(--blue)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.ok{background:var(--green-soft);color:var(--ok)}
+.detail{border-top:1px dashed var(--line);padding:12px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.contact{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.contact a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;border-radius:14px;background:var(--green-soft);color:var(--green-d);text-decoration:none;font-weight:700;font-size:13.5px;text-align:center}
+.contact a.off{opacity:.4;pointer-events:none}
+.contact a span{font-size:20px;line-height:1}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14.5px;margin:0}
+.kv dt{color:var(--muted)} .kv dd{margin:0;word-break:break-word}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.later{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.later input[type=date]{padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:15px}
+.empty{text-align:center;color:var(--muted);padding:36px 10px}
+.empty b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:26px;color:var(--ink);margin-bottom:4px}
+.toast{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 64px);z-index:60;max-width:536px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 16px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:drop .3s ease-out}
+@keyframes drop{from{transform:translateY(-14px);opacity:0}}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(20,28,22,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{width:100%;max-width:560px;background:var(--bg);border-radius:22px 22px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);max-height:88vh;overflow:auto}
+.sheet h2{font-size:28px;margin-bottom:10px}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set small{display:block;color:var(--muted);font-size:13px}
+.ver{margin-top:14px;color:var(--muted);font-size:12.5px;text-align:center}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-messaging-compat.js"></script>
+</head>
+<body>
+
+<!-- Connexion (une seule fois par appareil) -->
+<section id="sLogin" class="gate hidden">
+  <img class="logo" src="icon-192.png" alt="">
+  <div><h1>Mes prospectes</h1><p>Tes nouvelles prospectes en direct, avec une notification sur ton téléphone.</p></div>
+  <form id="fLogin" autocomplete="off">
+    <p style="margin:0 0 8px"><label for="pw"><b>Mot de passe de ton tableau de bord</b><br><span style="color:var(--muted);font-size:14px">Il n'est demandé qu'une fois sur cet appareil.</span></label></p>
+    <input class="field" id="pw" type="password" autocomplete="current-password" enterkeyhint="go" required>
+    <p class="err" id="eLogin" role="alert"></p>
+    <button class="btn full" id="bLogin" type="submit">Me connecter</button>
+  </form>
+</section>
+
+<!-- Code à 4 chiffres -->
+<section id="sPin" class="gate hidden">
+  <img class="logo" src="icon-192.png" alt="">
+  <div><h1 id="pinTitle">Ton code</h1><p id="pinSub">Entre ton code à 4 chiffres.</p></div>
+  <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <p class="err" id="ePin" role="alert" style="text-align:center"></p>
+  <div class="pad" id="pad">
+    <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+    <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+    <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+    <button type="button" class="ghost" data-k="out" id="pinOut">Quitter</button><button type="button" data-k="0">0</button><button type="button" class="ghost" data-k="del" aria-label="Effacer">⌫</button>
+  </div>
+</section>
+
+<!-- Appli -->
+<section id="sApp" class="hidden">
+  <header class="top"><div class="row">
+    <div><h1>Mes prospectes</h1><span class="live" id="live"><i></i><span id="liveT">En direct</span></span></div>
+    <button class="iconbtn" id="bSet" aria-label="Réglages">⚙️</button>
+  </div></header>
+  <main class="wrap">
+    <div id="notifBox"></div>
+    <div class="stats">
+      <div class="stat hot"><b id="stNew">0</b><span>non vues</span></div>
+      <div class="stat"><b id="stToday">0</b><span>aujourd'hui</span></div>
+      <div class="stat"><b id="stCall">0</b><span>à rappeler</span></div>
+    </div>
+    <div class="filters" id="filters" role="tablist" aria-label="Filtrer"></div>
+    <div class="list" id="list"></div>
+  </main>
+</section>
+
+<div id="toastBox"></div>
+<div id="sheetBox"></div>
+
+<script>
+(function(){
+'use strict';
+var FB_CFG = {
+  apiKey: "AIzaSyC9BmsyRf2MY7qxRO7bL1wRhkJuig0IcLQ",
+  authDomain: "cooperation-familiale.firebaseapp.com",
+  databaseURL: "https://cooperation-familiale-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "cooperation-familiale",
+  storageBucket: "cooperation-familiale.firebasestorage.app",
+  messagingSenderId: "527954161214",
+  appId: "1:527954161214:web:e3297a3109523e9fa1ab6f"
+};
+// Clé publique « Web Push » du projet (la même que pour les autres applis)
+var VAPID = 'BNh2RLZlBMDgAIukmLIkk1WEhUvTZ7hJR0iGM9X0HZ4zNVgz08n1_TLkj5ZtXVHo9J8ZAAbTqKl2q877u5h1y5w';
+var ADMIN_EMAIL = 'admin@superfitmum.example';   // même compte que le tableau de bord
+var VERSION = 'v2026-12-14';
+var FUNNELS_DEFAUT = { desvres: 'Pilates Desvres', fitness_park: 'Pilates Fitness Park', en_ligne: 'Pilates en ligne' };
+var STATUTS = { nouveau: '🆕 Nouvelle', rdv: '📞 Appel réservé', paiement_ouvert: '💳 Paiement ouvert', paye: '✅ Payée', converti: '🌟 Inscrite', perdu: '❌ Perdue' };
+var LOCK_AFTER_MS = 60 * 1000;   // le code est redemandé après 1 minute hors de l'appli
+var MAX_FAILS = 5;
+
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function lsGet(k, d){ try { var v = localStorage.getItem(k); return v === null ? d : v; } catch(e){ return d; } }
+function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+function sha(str){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function(b){ var h=''; new Uint8Array(b).forEach(function(x){ h += ('0'+x.toString(16)).slice(-2); }); return h; }); }
+function isIos(){ return /iphone|ipad|ipod/i.test(navigator.userAgent||'') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function isStandalone(){ try { return !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)); } catch(e){ return false; } }
+
+var auth, db, authed = false, unlocked = false, started = false;
+var leads = {}, funnels = {}, known = {}, booted = false, filter = 'tous', openId = '', hiddenAt = 0, connected = true;
+var soundOn = lsGet('mp_sound', '1') !== '0';
+
+/* ────────────── écrans ────────────── */
+function show(which){
+  ['sLogin','sPin','sApp'].forEach(function(id){ $(id).classList.toggle('hidden', id !== which); });
+}
+function toast(msg, ms){
+  var t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+  $('toastBox').innerHTML = ''; $('toastBox').appendChild(t);
+  setTimeout(function(){ if (t.parentNode) t.parentNode.removeChild(t); }, ms || 4200);
+}
+
+/* ────────────── connexion (mot de passe du tableau de bord, une fois) ────────────── */
+function derive(pw){ return sha('sfm-dash-auth-v1|' + pw); }
+$('fLogin').addEventListener('submit', function(e){
+  e.preventDefault();
+  var pw = $('pw').value; if (!pw) return;
+  $('bLogin').disabled = true; $('eLogin').textContent = '';
+  derive(pw).then(function(h){ return auth.signInWithEmailAndPassword(ADMIN_EMAIL, h); })
+    .then(function(){ $('pw').value = ''; })
+    .catch(function(err){
+      var c = (err && err.code) || '';
+      $('eLogin').textContent = /network/.test(c) ? 'Pas de connexion internet. Réessaie dans un instant.'
+        : /too-many/.test(c) ? 'Trop d\'essais. Patiente quelques minutes puis réessaie.'
+        : /wrong-password|invalid-credential|user-not-found|invalid-login/.test(c) ? 'Mot de passe incorrect.' : 'Connexion impossible pour le moment.';
+    }).then(function(){ $('bLogin').disabled = false; });
+});
+
+/* ────────────── code à 4 chiffres ────────────── */
+var pin = { buf: '', mode: 'check', first: '' };
+function pinStored(){ try { return JSON.parse(lsGet('mp_pin_v1', 'null')); } catch(e){ return null; } }
+function pinScreen(mode){
+  pin.mode = mode; pin.buf = ''; pin.first = '';
+  $('pinTitle').textContent = mode === 'set' ? 'Choisis ton code' : 'Ton code';
+  $('pinSub').textContent = mode === 'set' ? 'Un code à 4 chiffres qui protège la liste de tes prospectes.' : 'Entre ton code à 4 chiffres.';
+  $('pinOut').textContent = mode === 'set' ? '' : 'Quitter'; $('ePin').textContent = '';
+  dots(); show('sPin');
+}
+function dots(bad){
+  var d = $('dots').children; for (var i = 0; i < 4; i++) d[i].classList.toggle('on', i < pin.buf.length);
+  $('dots').classList.remove('bad'); if (bad) { void $('dots').offsetWidth; $('dots').classList.add('bad'); }
+}
+$('pad').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return; var k = b.getAttribute('data-k');
+  if (k === 'out') { if (confirm('Te déconnecter de cet appareil ? Il faudra ressaisir le mot de passe du tableau de bord.')) signOut(); return; }
+  if (k === 'del') { pin.buf = pin.buf.slice(0, -1); dots(); return; }
+  if (pin.buf.length >= 4) return;
+  pin.buf += k; dots();
+  if (pin.buf.length === 4) setTimeout(pinDone, 120);
+});
+function pinDone(){
+  var code = pin.buf;
+  if (pin.mode === 'set') {
+    if (!pin.first) { pin.first = code; pin.buf = ''; $('pinSub').textContent = 'Entre-le encore une fois pour confirmer.'; dots(); return; }
+    if (pin.first !== code) { pin.first = ''; pin.buf = ''; $('ePin').textContent = 'Les deux codes sont différents. Recommence.'; $('pinSub').textContent = 'Un code à 4 chiffres qui protège la liste de tes prospectes.'; dots(true); return; }
+    var salt = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    sha('mp|' + code + '|' + salt).then(function(h){ lsSet('mp_pin_v1', JSON.stringify({ h: h, s: salt })); lsDel('mp_fail'); unlock(); });
+    return;
+  }
+  var st = pinStored();
+  if (!st) { pinScreen('set'); return; }
+  sha('mp|' + code + '|' + st.s).then(function(h){
+    if (h === st.h) { lsDel('mp_fail'); unlock(); return; }
+    var n = (parseInt(lsGet('mp_fail', '0'), 10) || 0) + 1; lsSet('mp_fail', String(n));
+    pin.buf = ''; dots(true);
+    if (n >= MAX_FAILS) { $('ePin').textContent = 'Trop d\'essais : déconnexion.'; setTimeout(signOut, 900); return; }
+    $('ePin').textContent = 'Code incorrect (' + (MAX_FAILS - n) + ' essai' + (MAX_FAILS - n > 1 ? 's' : '') + ' restant' + (MAX_FAILS - n > 1 ? 's' : '') + ').';
+  });
+}
+function unlock(){
+  unlocked = true; sessionStorage.setItem('mp_unlocked', '1');
+  show('sApp'); startData(); render(); notifInit(); clearBadge();
+}
+function lockNow(){ if (!authed) return; unlocked = false; sessionStorage.removeItem('mp_unlocked'); closeSheet(); pinScreen(pinStored() ? 'check' : 'set'); }
+function signOut(){
+  var tok = lsGet('mp_tok', '');
+  var p = Promise.resolve();
+  try { if (tok && db) p = db.ref('epanouissement_global/coach_push_prospects/' + hashKey(tok)).remove(); } catch(e){}
+  p.catch(function(){}).then(function(){ lsDel('mp_pin_v1'); lsDel('mp_fail'); lsDel('mp_tok'); lsDel('mp_push'); sessionStorage.removeItem('mp_unlocked'); return auth.signOut(); })
+    .then(function(){ location.reload(); });
+}
+document.addEventListener('visibilitychange', function(){
+  if (document.visibilityState === 'hidden') hiddenAt = Date.now();
+  else {
+    if (authed && unlocked && hiddenAt && Date.now() - hiddenAt > LOCK_AFTER_MS) lockNow();
+    if (unlocked) { clearBadge(); render(); }
+  }
+});
+
+/* ────────────── données en direct ────────────── */
+function startData(){
+  if (started) return; started = true;
+  db.ref('.info/connected').on('value', function(s){ connected = !!s.val(); $('live').classList.toggle('off', !connected); $('liveT').textContent = connected ? 'En direct' : 'Hors ligne'; });
+  db.ref('acquisition/funnels').on('value', function(s){ funnels = s.val() || {}; render(); }, function(){});
+  // Les 150 prospectes les plus récentes (les identifiants Firebase sont classés par date de création)
+  db.ref('acquisition/leads').orderByKey().limitToLast(150).on('value', function(s){
+    var next = s.val() || {}, fresh = [];
+    if (booted) Object.keys(next).forEach(function(id){ if (!known[id]) fresh.push(id); });
+    leads = next; Object.keys(next).forEach(function(id){ known[id] = true; });
+    var first = !booted; booted = true;
+    render(first ? '' : fresh.join(','));
+    fresh.forEach(function(id){ if (!(leads[id] && leads[id].vu)) alertNew(id); });
+  }, function(err){
+    $('list').innerHTML = '<div class="empty"><b>Accès refusé</b>Reconnecte-toi avec le mot de passe de ton tableau de bord.<br><br><button class="btn" id="bRe">Me reconnecter</button></div>';
+    var b = $('bRe'); if (b) b.onclick = signOut;
+  });
+}
+function funnelName(id){ var f = funnels[id] || {}; return f.nom || FUNNELS_DEFAUT[id] || (/^carte_/.test(id || '') ? 'Carte cadeau' : (id || '')); }
+function firstName(d){ return String(d.nom || '').trim().split(/\s+/)[0] || 'Une prospecte'; }
+function offerLine(d){ var o = [d.offreLabel, d.offrePrix].filter(Boolean).join(' '); return o || funnelName(d.funnel); }
+function leadTime(d, id){ var t = Date.parse(d.createdAt || d.updatedAt || ''); return isNaN(t) ? 0 : t; }
+function pendingRappels(d){ var r = d.rappels || {}; return Object.keys(r).filter(function(k){ return r[k] && !r[k].done; }).map(function(k){ return r[k]; }).sort(function(a, b){ return String(a.due).localeCompare(String(b.due)); }); }
+function noSlot(d){ return !!(d.creneauDemande && !d.creneauDemandeTraite && !d.rdvDate && d.status !== 'perdu'); }
+function ago(ms){
+  if (!ms) return '';
+  var s = Math.max(0, Math.round((Date.now() - ms) / 1000));
+  if (s < 60) return 'à l\'instant'; if (s < 3600) return 'il y a ' + Math.round(s / 60) + ' min';
+  if (s < 86400) return 'il y a ' + Math.round(s / 3600) + ' h';
+  var j = Math.round(s / 86400); return j === 1 ? 'hier' : 'il y a ' + j + ' j';
+}
+function fmtDay(iso){ try { var d = new Date(String(iso).length === 10 ? iso + 'T12:00:00' : iso); return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); } catch(e){ return iso; } }
+function isToday(ms){ if (!ms) return false; var a = new Date(ms), b = new Date(); return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+function ymd(date){ var p = function(n){ return (n < 10 ? '0' : '') + n; }; return date.getFullYear() + '-' + p(date.getMonth() + 1) + '-' + p(date.getDate()); }
+function list(){
+  return Object.keys(leads).map(function(id){ var d = leads[id] || {}; return { id: id, d: d, t: leadTime(d, id) }; })
+    .sort(function(a, b){ return b.t !== a.t ? b.t - a.t : (a.id < b.id ? 1 : -1); });
+}
+function matches(x){
+  var d = x.d;
+  if (filter === 'nonvues') return !d.vu;
+  if (filter === 'rappeler') return pendingRappels(d).length > 0 || noSlot(d);
+  if (filter === 'rdv') return !!(d.rdvDate || d.status === 'rdv' || d.rdvAttente);
+  return true;
+}
+
+/* ────────────── affichage ────────────── */
+function render(flashIds){
+  if (!unlocked) return;
+  var all = list(), nNew = 0, nToday = 0, nCall = 0, nRdv = 0;
+  all.forEach(function(x){ if (!x.d.vu) nNew++; if (isToday(x.t)) nToday++; if (pendingRappels(x.d).length || noSlot(x.d)) nCall++; if (x.d.rdvDate || x.d.status === 'rdv' || x.d.rdvAttente) nRdv++; });
+  $('stNew').textContent = nNew; $('stToday').textContent = nToday; $('stCall').textContent = nCall;
+  document.title = (nNew ? '(' + nNew + ') ' : '') + 'Mes prospectes';
+  var fl = [['tous', 'Toutes'], ['nonvues', 'Non vues' + (nNew ? ' · ' + nNew : '')], ['rappeler', 'À rappeler' + (nCall ? ' · ' + nCall : '')], ['rdv', 'Rendez-vous' + (nRdv ? ' · ' + nRdv : '')]];
+  $('filters').innerHTML = fl.map(function(f){ return '<button class="chip' + (filter === f[0] ? ' on' : '') + '" data-f="' + f[0] + '" role="tab" aria-selected="' + (filter === f[0]) + '">' + esc(f[1]) + '</button>'; }).join('');
+  var shown = all.filter(matches), fresh = {}; String(flashIds || '').split(',').forEach(function(i){ if (i) fresh[i] = 1; });
+  if (!booted) { $('list').innerHTML = '<div class="empty">Chargement…</div>'; return; }
+  if (!shown.length) {
+    $('list').innerHTML = '<div class="empty"><b>' + (filter === 'tous' ? 'Aucune prospecte pour l\'instant' : 'Rien ici') + '</b>' + (filter === 'tous' ? 'Dès qu\'une nouvelle prospecte s\'inscrit, elle apparaît ici toute seule.' : 'Aucune prospecte dans cette liste.') + '</div>'; return;
+  }
+  $('list').innerHTML = shown.map(function(x){ return leadHtml(x, fresh[x.id]); }).join('');
+}
+function leadHtml(x, flash){
+  var d = x.d, id = x.id, open = openId === id, tags = [];
+  if (!d.vu) tags.push('<span class="tag new">Nouvelle</span>');
+  if (d.status && STATUTS[d.status] && d.status !== 'nouveau') tags.push('<span class="tag ' + (d.status === 'rdv' ? 'rdv' : (d.status === 'perdu' ? 'warn' : 'ok')) + '">' + esc(STATUTS[d.status]) + '</span>');
+  if (d.funnel) tags.push('<span class="tag">' + esc(funnelName(d.funnel)) + '</span>');
+  if (noSlot(d)) tags.push('<span class="tag warn">📞 Pas de créneau</span>');
+  var rp = pendingRappels(d); if (rp.length) tags.push('<span class="tag warn">⏰ Rappeler le ' + esc(new Date(rp[0].due + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })) + '</span>');
+  if (d.rdvDate) tags.push('<span class="tag rdv">📅 ' + esc(new Date(d.rdvDate + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })) + (d.rdvHeure ? ' · ' + esc(d.rdvHeure) : '') + '</span>');
+  var h = '<article class="lead' + (!d.vu ? ' new' : '') + (flash ? ' flash' : '') + '" id="l_' + esc(id) + '">'
+    + '<button class="head" data-open="' + esc(id) + '" aria-expanded="' + open + '"><div class="l1"><strong>' + esc(d.nom || 'Sans nom') + '</strong><time>' + esc(ago(x.t)) + '</time></div>'
+    + '<div class="l2">' + esc(offerLine(d)) + '</div><div class="tags">' + tags.join('') + '</div></button>';
+  if (open) h += detailHtml(id, d, x.t);
+  return h + '</article>';
+}
+function phoneDigits(t){
+  var s = String(t || '').replace(/[^\d+]/g, ''), p = s.replace(/\D/g, '');
+  if (!p) return '';
+  if (s.charAt(0) === '+') return p;
+  if (p.indexOf('00') === 0) return p.slice(2);
+  if (p.charAt(0) === '0' && p.length === 10) return '33' + p.slice(1);
+  return p;
+}
+function detailHtml(id, d, t){
+  var ph = phoneDigits(d.telephone), mail = String(d.email || '').trim();
+  var rows = [];
+  if (d.telephone) rows.push(['Téléphone', esc(d.telephone)]);
+  if (mail) rows.push(['E-mail', esc(mail)]);
+  rows.push(['Reçue', esc(new Date(t).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))]);
+  if (d.offreLabel || d.offrePrix) rows.push(['Offre', esc([d.offreLabel, d.offrePrix].filter(Boolean).join(' · '))]);
+  if (d.objectif) rows.push(['Objectif', esc(d.objectif)]);
+  if (d.rdvDate) rows.push(['Rendez-vous', esc(fmtDay(d.rdvDate)) + (d.rdvHeure ? ' à ' + esc(d.rdvHeure) : '')]);
+  else if (d.rdvAttente && d.rdvAttente.date) rows.push(['Rendez-vous', esc(fmtDay(d.rdvAttente.date)) + (d.rdvAttente.hm ? ' à ' + esc(d.rdvAttente.hm) : '') + ' <i>(en attente de paiement)</i>']);
+  else if (d.creneauDate) rows.push(['Créneau choisi', esc(fmtDay(d.creneauDate)) + (d.creneauHeure ? ' à ' + esc(d.creneauHeure) : '')]);
+  if (noSlot(d)) rows.push(['Créneau', '<b>Elle n\'a pas trouvé de créneau</b> : à rappeler']);
+  if (d.paiement || d.paiementMontant || d.status === 'paye') rows.push(['Paiement', d.status === 'paye' || d.paiement === 'paye' ? '✅ payé' + (d.paiementMontant ? ' · ' + esc(d.paiementMontant) : '') : '⏳ en attente' + (d.paiementMontant ? ' · ' + esc(d.paiementMontant) : '')]);
+  if (d.source) rows.push(['Venue de', esc(d.source === 'guide-prepa' ? 'Guide de préparation' : d.source)]);
+  if (d.campagne) rows.push(['Campagne', esc(d.campagne)]);
+  if (d.notes) rows.push(['Mes notes', esc(d.notes)]);
+  var jq = "'" + String(id).replace(/'/g, '') + "'";
+  var tomorrow = new Date(Date.now() + 864e5), in3 = new Date(Date.now() + 3 * 864e5);
+  return '<div class="detail">'
+    + '<div class="contact"><a href="' + (ph ? 'tel:+' + ph : '#') + '" class="' + (ph ? '' : 'off') + '"><span>📞</span>Appeler</a>'
+    + '<a href="' + (ph ? 'https://wa.me/' + ph : '#') + '" target="_blank" rel="noopener" class="' + (ph ? '' : 'off') + '"><span>💬</span>WhatsApp</a>'
+    + '<a href="' + (mail ? 'mailto:' + esc(mail) : '#') + '" class="' + (mail ? '' : 'off') + '"><span>✉️</span>Écrire</a></div>'
+    + '<dl class="kv">' + rows.map(function(r){ return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>'
+    + '<div class="actions">' + (d.vu ? '<span class="tag ok" style="align-self:center">✓ Vue</span>' : '<button class="btn sm" data-seen="' + esc(id) + '">✓ Marquer comme vue</button>') + '</div>'
+    + '<div><div style="font-weight:700;margin-bottom:6px">⏰ Me le rappeler</div><div class="later">'
+    + '<button class="btn ghost sm" data-later="' + esc(id) + '" data-due="' + ymd(new Date()) + '">Aujourd\'hui</button>'
+    + '<button class="btn ghost sm" data-later="' + esc(id) + '" data-due="' + ymd(tomorrow) + '">Demain</button>'
+    + '<button class="btn ghost sm" data-later="' + esc(id) + '" data-due="' + ymd(in3) + '">Dans 3 jours</button>'
+    + '<input type="date" id="dd_' + esc(id) + '" min="' + ymd(new Date()) + '" aria-label="Autre date"><button class="btn ghost sm" data-latercustom="' + esc(id) + '">OK</button></div></div>'
+    + '</div>';
+}
+$('filters').addEventListener('click', function(e){ var b = e.target.closest('[data-f]'); if (!b) return; filter = b.getAttribute('data-f'); render(); });
+$('list').addEventListener('click', function(e){
+  var o = e.target.closest('[data-open]'), s = e.target.closest('[data-seen]'), l = e.target.closest('[data-later]'), lc = e.target.closest('[data-latercustom]');
+  if (s) { markSeen(s.getAttribute('data-seen')); return; }
+  if (l) { later(l.getAttribute('data-later'), l.getAttribute('data-due')); return; }
+  if (lc) { var id = lc.getAttribute('data-latercustom'), v = ($('dd_' + id) || {}).value; if (!v) { toast('Choisis une date.'); return; } later(id, v); return; }
+  if (o) { var id2 = o.getAttribute('data-open'); openId = openId === id2 ? '' : id2; if (openId && leads[openId] && !leads[openId].vu) markSeen(openId, true); render(); var el = $('l_' + id2); if (el && openId) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+});
+
+/* ────────────── actions (écrites aussi dans le tableau de bord) ────────────── */
+function markSeen(id, quiet){
+  if (!db) return;
+  db.ref('acquisition/leads/' + id).update({ vu: true }).then(function(){ if (!quiet) toast('✓ Marquée comme vue'); }).catch(function(){ toast('Impossible pour le moment, réessaie.'); });
+}
+function later(id, due){
+  if (!db || !/^\d{4}-\d{2}-\d{2}$/.test(due)) return;
+  var ref = db.ref('acquisition/leads/' + id), rid = ref.child('rappels').push().key, now = new Date().toISOString(), u = { updatedAt: now, vu: true };
+  u['rappels/' + rid] = { due: due, msg: null, note: null, createdAt: now, done: false };
+  ref.update(u).then(function(){ toast('⏰ Rappel noté pour le ' + new Date(due + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' (aussi dans ton tableau de bord)'); })
+    .catch(function(){ toast('Impossible pour le moment, réessaie.'); });
+}
+
+/* ────────────── alerte « nouvelle prospecte » quand l'appli est ouverte ────────────── */
+var actx = null;
+function beep(){
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    [0, .18].forEach(function(dt, i){
+      var o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = i ? 988 : 784;
+      g.gain.setValueAtTime(.0001, actx.currentTime + dt); g.gain.exponentialRampToValueAtTime(.25, actx.currentTime + dt + .02); g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + dt + .3);
+      o.connect(g); g.connect(actx.destination); o.start(actx.currentTime + dt); o.stop(actx.currentTime + dt + .32);
+    });
+  } catch(e){}
+}
+function alertNew(id){
+  var d = leads[id] || {};
+  toast('🎯 Nouvelle prospecte : ' + firstName(d) + (offerLine(d) ? ' · ' + offerLine(d) : ''), 6500);
+  beep(); try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch(e){}
+}
+
+/* ────────────── notifications sur le téléphone ────────────── */
+function hashKey(t){ var h = 5381, i; for (i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return 'k' + (h >>> 0).toString(36) + t.slice(-12).replace(/[^A-Za-z0-9]/g, '_'); }
+function pushState(){
+  if (isIos() && !isStandalone()) return 'ios-install';
+  if (!('Notification' in window) || !('serviceWorker' in navigator)) return 'unsupported';
+  if (Notification.permission === 'denied') return 'denied';
+  if (lsGet('mp_push', '') === '1' && Notification.permission === 'granted') return 'on';
+  return 'off';
+}
+var pushMsg = '';
+function notifInit(){
+  renderNotif();
+  if (pushState() === 'on') registerPush(true);
+}
+function renderNotif(){
+  var st = pushState(), h = '';
+  if (st === 'on') { $('notifBox').innerHTML = ''; return; }
+  h += '<div class="notifcard"><h3>🔔 Reçois-les en direct</h3>';
+  if (st === 'off') h += '<p>Une notification s\'affiche sur ton téléphone dès qu\'une nouvelle prospecte s\'inscrit, même quand l\'appli est fermée.</p><button class="btn full" id="bPush">Activer les notifications</button>';
+  else if (st === 'ios-install') h += '<p>Sur iPhone, ajoute d\'abord l\'appli à ton écran d\'accueil : touche <b>Partager</b> (le carré avec une flèche), puis <b>« Sur l\'écran d\'accueil »</b>. Ouvre-la ensuite depuis sa nouvelle icône : le bouton d\'activation apparaîtra ici.</p>';
+  else if (st === 'denied') h += '<p>Les notifications sont bloquées pour cette appli. Autorise-les dans les réglages de ton téléphone (Réglages › Notifications › Mes prospectes), puis rouvre l\'appli.</p>';
+  else h += '<p>Ce navigateur ne permet pas les notifications. Utilise Safari (iPhone, après l\'avoir ajoutée à l\'écran d\'accueil) ou Chrome (Android).</p>';
+  if (pushMsg) h += '<p style="margin:10px 0 0"><b>' + esc(pushMsg) + '</b></p>';
+  $('notifBox').innerHTML = h + '</div>';
+  var b = $('bPush'); if (b) b.onclick = function(){ enablePush(); };
+}
+function registerPush(silent){
+  return navigator.serviceWorker.register('firebase-messaging-sw.js').then(function(){ return navigator.serviceWorker.ready; })
+    .then(function(reg){ return firebase.messaging().getToken({ vapidKey: VAPID, serviceWorkerRegistration: reg }); })
+    .then(function(tok){
+      if (!tok) throw new Error('no token');
+      var old = lsGet('mp_tok', ''); lsSet('mp_tok', tok); lsSet('mp_push', '1');
+      var p = Promise.resolve(); if (old && old !== tok) p = db.ref('epanouissement_global/coach_push_prospects/' + hashKey(old)).remove().catch(function(){});
+      return p.then(function(){ return db.ref('epanouissement_global/coach_push_prospects/' + hashKey(tok)).set({ t: tok, at: firebase.database.ServerValue.TIMESTAMP, ua: String(navigator.userAgent || '').slice(0, 90) }); });
+    }).then(function(){ foreground(); pushMsg = ''; renderNotif(); })
+    .catch(function(){ if (!silent) { pushMsg = '⚠️ Activation impossible pour le moment. Réessaie dans un instant.'; renderNotif(); } });
+}
+function enablePush(){
+  pushMsg = 'Activation…'; renderNotif();
+  Notification.requestPermission().then(function(p){
+    if (p !== 'granted') { pushMsg = 'Notifications non autorisées.'; renderNotif(); return; }
+    return registerPush(false).then(function(){ if (pushState() === 'on') toast('✅ Notifications activées'); });
+  });
+}
+var fg = false;
+function foreground(){
+  if (fg) return; fg = true;
+  try {
+    firebase.messaging().onMessage(function(payload){
+      var d = (payload && payload.data) || {};
+      navigator.serviceWorker.ready.then(function(reg){
+        return reg.showNotification(d.title || 'Mes prospectes', { body: d.body || 'Nouvelle prospecte.', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || 'prospecte', renotify: true, silent: false, vibrate: [200, 100, 200, 100, 200], data: { url: d.url || reg.scope } });
+      }).catch(function(){});
+    });
+  } catch(e){ fg = false; }
+}
+function disablePush(){
+  var tok = lsGet('mp_tok', ''); lsDel('mp_push'); lsDel('mp_tok');
+  var p = Promise.resolve(); try { if (tok) p = db.ref('epanouissement_global/coach_push_prospects/' + hashKey(tok)).remove(); } catch(e){}
+  p.catch(function(){}).then(function(){ try { return firebase.messaging().deleteToken(); } catch(e){} }).catch(function(){}).then(function(){ pushMsg = 'Notifications désactivées.'; renderNotif(); closeSheet(); });
+}
+function clearBadge(){
+  try { if (navigator.clearAppBadge) navigator.clearAppBadge().catch(function(){}); if (window.caches) caches.delete('prosp-badge').catch(function(){});
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(function(reg){ if (reg && reg.getNotifications) reg.getNotifications().then(function(l){ l.forEach(function(n){ n.close(); }); }); }).catch(function(){}); } catch(e){}
+}
+
+/* ────────────── réglages ────────────── */
+function closeSheet(){ $('sheetBox').innerHTML = ''; }
+$('bSet').addEventListener('click', function(){
+  var st = pushState();
+  $('sheetBox').innerHTML = '<div class="sheet" id="sh"><div role="dialog" aria-label="Réglages"><h2>Réglages</h2>'
+    + '<div class="set"><div><b>Notifications</b><small>' + (st === 'on' ? 'Activées sur cet appareil' : 'Désactivées sur cet appareil') + '</small></div>' + (st === 'on' ? '<button class="btn ghost sm" id="sOff">Désactiver</button><button class="btn ghost sm" id="sTest">Tester</button>' : '<button class="btn sm" id="sOn">Activer</button>') + '</div>'
+    + '<div class="set"><div><b>Son à l\'arrivée d\'une prospecte</b><small>Quand l\'appli est ouverte</small></div><button class="btn ghost sm" id="sSound">' + (soundOn ? '🔔 Activé' : '🔕 Coupé') + '</button></div>'
+    + '<div class="set"><div><b>Verrouiller maintenant</b><small>Le code est redemandé après 1 minute hors de l\'appli</small></div><button class="btn ghost sm" id="sLock">Verrouiller</button></div>'
+    + '<div class="set"><div><b>Changer mon code</b></div><button class="btn ghost sm" id="sPinChg">Changer</button></div>'
+    + '<div class="set" style="border:none"><div><b>Me déconnecter</b><small>Efface le code et la session de cet appareil</small></div><button class="btn ghost sm" id="sOut">Me déconnecter</button></div>'
+    + '<button class="btn full" id="sClose" style="margin-top:12px">Fermer</button><p class="ver">Mes prospectes · ' + VERSION + '</p></div></div>';
+  $('sh').addEventListener('click', function(e){ if (e.target === $('sh')) closeSheet(); });
+  $('sClose').onclick = closeSheet;
+  if ($('sOff')) $('sOff').onclick = disablePush;
+  if ($('sOn')) $('sOn').onclick = function(){ closeSheet(); if (st === 'off') enablePush(); else renderNotif(); };
+  if ($('sTest')) $('sTest').onclick = function(){ navigator.serviceWorker.ready.then(function(reg){ return reg.showNotification('Mes prospectes', { body: 'Test : voilà à quoi ressemblera une notification.', icon: 'icon-192.png', tag: 'test' }); }).catch(function(){}); closeSheet(); };
+  $('sSound').onclick = function(){ soundOn = !soundOn; lsSet('mp_sound', soundOn ? '1' : '0'); $('sSound').textContent = soundOn ? '🔔 Activé' : '🔕 Coupé'; if (soundOn) beep(); };
+  $('sLock').onclick = lockNow;
+  $('sPinChg').onclick = function(){ closeSheet(); lsDel('mp_pin_v1'); pinScreen('set'); };
+  $('sOut').onclick = function(){ if (confirm('Te déconnecter de cet appareil ?')) signOut(); };
+});
+
+/* ────────────── démarrage ────────────── */
+function boot(){
+  if (!window.firebase) { show('sLogin'); $('eLogin').textContent = 'Connexion à Firebase impossible : vérifie ta connexion internet puis rouvre l\'appli.'; return; }
+  try { firebase.initializeApp(FB_CFG); } catch(e){}
+  auth = firebase.auth(); db = firebase.database();
+  auth.onAuthStateChanged(function(u){
+    authed = !!(u && u.email === ADMIN_EMAIL);
+    if (!authed) { unlocked = false; show('sLogin'); return; }
+    if (!pinStored()) { pinScreen('set'); return; }
+    if (sessionStorage.getItem('mp_unlocked') === '1' && !unlocked) { unlock(); return; }
+    if (!unlocked) pinScreen('check');
+  });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+</body>
+</html>
